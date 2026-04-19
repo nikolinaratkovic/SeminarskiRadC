@@ -39,11 +39,11 @@ namespace Projekat.ViewModels
             _predmetService = new PredmetService(context);
             _studentService = new StudentService(context);
 
-            CurrentViewModel = new StudentViewModel();
+            CurrentViewModel = new StudentViewModel(_studentService);
 
-            ShowStudentsCommand = new RelayCommand(_ => CurrentViewModel = new StudentViewModel());
-            ShowPredmetiCommand = new RelayCommand(_ => CurrentViewModel = new PredmetViewModel());
-            ShowIspitiCommand = new RelayCommand(_ => CurrentViewModel = new IspitViewModel());
+            ShowStudentsCommand = new RelayCommand(_ => CurrentViewModel = new StudentViewModel(_studentService));
+            ShowPredmetiCommand = new RelayCommand(_ => CurrentViewModel = new PredmetViewModel(_predmetService));
+            ShowIspitiCommand = new RelayCommand(_ => CurrentViewModel = new IspitViewModel(_ispitService, _studentService, _predmetService));
             ShowStatistikaCommand = new RelayCommand(_ => CurrentViewModel = new StatistikaViewModel(_ispitService, _predmetService, _studentService));
         }
     }

@@ -42,6 +42,10 @@ namespace Projekat.Data
             modelBuilder.Entity<Predmet>().ToTable("predmet");
             modelBuilder.Entity<Ispit>().ToTable("ispit");
 
+            modelBuilder.Entity<Student>()
+                .HasIndex(s => new { s.BrojIndeksa, s.GodinaUpisa })
+                .IsUnique();
+
             modelBuilder.Entity<Predmet>()
                 .Property(p => p.Semestar)
                 .HasColumnName("semester");

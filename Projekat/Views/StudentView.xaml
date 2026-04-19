@@ -54,6 +54,7 @@
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="3*"/>
             <RowDefinition Height="2*"/>
             <RowDefinition Height="Auto"/>
@@ -64,7 +65,44 @@
                    FontWeight="Bold"
                    Margin="0,0,0,15"/>
 
-        <DataGrid Grid.Row="1"
+        <Grid Grid.Row="1" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Pretraga:" Grid.Column="0" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="10,0,0,0"
+                     Padding="10,8"
+                     FontSize="14"
+                     Foreground="#555"
+                     Background="White">
+                <TextBox.Style>
+                    <Style TargetType="TextBox">
+                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="BorderBrush" Value="#BDBDBD"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="SnapsToDevicePixels" Value="True"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="TextBox">
+                                    <Border Name="Border" Background="{TemplateBinding Background}" 
+                                            BorderBrush="{TemplateBinding BorderBrush}" 
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="5">
+                                        <ScrollViewer x:Name="PART_ContentHost"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TextBox.Style>
+            </TextBox>
+        </Grid>
+
+        <DataGrid Grid.Row="2"
                   ItemsSource="{Binding Students}"
                   SelectedItem="{Binding SelectedStudent}"
                   AutoGenerateColumns="False"
@@ -81,11 +119,13 @@
                 <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" />
                 <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" />
                 <DataGridTextColumn Header="Broj indeksa" Binding="{Binding BrojIndeksa}" />
-                <DataGridTextColumn Header="Godina" Binding="{Binding GodinaStudija}" />
+                <DataGridTextColumn Header="Smer" Binding="{Binding Smer}" />
+                <DataGridTextColumn Header="Godina upisa" Binding="{Binding GodinaUpisa}" />
+                <DataGridTextColumn Header="Godina studija" Binding="{Binding GodinaStudija}" />
             </DataGrid.Columns>
         </DataGrid>
 
-        <Grid Grid.Row="2" Margin="0,0,0,15">
+        <Grid Grid.Row="3" Margin="0,0,0,15">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="150"/>
@@ -93,6 +133,8 @@
             </Grid.ColumnDefinitions>
 
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -114,17 +156,30 @@
                      Text="{Binding BrojIndeksa, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource ValidatedTextBox}"/>
 
-            <TextBlock Text="Godina studija:" Grid.Row="3" Grid.Column="0"/>
-            <ComboBox Grid.Row="3" Grid.Column="1"
+            <TextBlock Text="Smer:" Grid.Row="3" Grid.Column="0"/>
+            <TextBox Grid.Row="3" Grid.Column="1"
+                     Text="{Binding Smer, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource ValidatedTextBox}"/>
+
+            <TextBlock Text="Godina upisa:" Grid.Row="4" Grid.Column="0"/>
+            <TextBox Grid.Row="4" Grid.Column="1"
+                     Text="{Binding GodinaUpisa, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource ValidatedTextBox}"/>
+
+            <TextBlock Text="Godina studija:" Grid.Row="5" Grid.Column="0"/>
+            <ComboBox Grid.Row="5" Grid.Column="1"
                       ItemsSource="{Binding Godine}"
                       SelectedItem="{Binding GodinaStudija}"
                       Background="White"/>
         </Grid>
 
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Add" Command="{Binding AddCommand}"/>
-            <Button Content="Edit" Command="{Binding EditCommand}"/>
-            <Button Content="Delete" Command="{Binding DeleteCommand}"/>
+        <StackPanel Grid.Row="4" Orientation="Horizontal">
+            <Button Content="Clear" Command="{Binding ClearCommand}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,0">
+                <Button Content="Add" Command="{Binding AddCommand}"/>
+                <Button Content="Edit" Command="{Binding EditCommand}"/>
+                <Button Content="Delete" Command="{Binding DeleteCommand}"/>
+            </StackPanel>
         </StackPanel>
 
     </Grid>

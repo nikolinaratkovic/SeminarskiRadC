@@ -84,15 +84,9 @@ namespace Projekat.ViewModels
         public ICommand EditCommand { get; }
         public ICommand DeleteCommand { get; }
 
-        public PredmetViewModel()
+        public PredmetViewModel(PredmetService predmetService)
         {
-            var context = new ApplicationDbContext(
-                new DbContextOptionsBuilder<ApplicationDbContext>()
-                    .UseSqlServer(Config.ConnectionString)
-                    .Options
-            );
-
-            _predmetService = new PredmetService(context);
+            _predmetService = predmetService;
 
             UcitajPredmeteAsync();
 

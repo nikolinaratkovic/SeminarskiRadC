@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Projekat.DTOs;
 
 namespace Projekat.Services
 {
@@ -146,6 +145,20 @@ namespace Projekat.Services
                 .ToListAsync();
 
             return ocene.Count == 0 ? 0 : Math.Round(ocene.Average(), 2);
+        }
+
+        public async Task<int> BrojPolozenihIspitaStudenta(int studentId)
+        {
+            return await _context.Ispiti
+                .Where(i => i.StudentID == studentId && i.Ocena >= 6)
+                .CountAsync();
+        }
+
+        public async Task<int> BrojNepolozenihIspitaStudenta(int studentId)
+        {
+            return await _context.Ispiti
+                .Where(i => i.StudentID == studentId && i.Ocena < 6)
+                .CountAsync();
         }
 
         public async Task<Dictionary<string, int>> BrojIspitaPoIspitimRokovimaSviStudenti()

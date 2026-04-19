@@ -53,7 +53,7 @@ namespace Projekat.Migrations
 
                     b.HasIndex("StudentID");
 
-                    b.ToTable("Ispiti");
+                    b.ToTable("ispit", (string)null);
                 });
 
             modelBuilder.Entity("Projekat.Models.Predmet", b =>
@@ -73,11 +73,12 @@ namespace Projekat.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("Semestar")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("semester");
 
                     b.HasKey("PredmetID");
 
-                    b.ToTable("Predmeti");
+                    b.ToTable("predmet", (string)null);
                 });
 
             modelBuilder.Entity("Projekat.Models.Student", b =>
@@ -88,12 +89,13 @@ namespace Projekat.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudentID"));
 
-                    b.Property<string>("BrojIndeksa")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<int>("BrojIndeksa")
+                        .HasColumnType("int");
 
                     b.Property<int>("GodinaStudija")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GodinaUpisa")
                         .HasColumnType("int");
 
                     b.Property<string>("Ime")
@@ -106,9 +108,17 @@ namespace Projekat.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Smer")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.HasKey("StudentID");
 
-                    b.ToTable("Studenti", (string)null);
+                    b.HasIndex("BrojIndeksa", "GodinaUpisa")
+                        .IsUnique();
+
+                    b.ToTable("student", (string)null);
                 });
 
             modelBuilder.Entity("Projekat.Models.Ispit", b =>

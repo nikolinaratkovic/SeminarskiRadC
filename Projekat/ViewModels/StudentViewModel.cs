@@ -15,10 +15,26 @@ namespace Projekat.ViewModels
         public event PropertyChangedEventHandler PropertyChanged;
 
         private readonly StudentService _studentService;
+        private List<Student> _allStudents;
 
         public ObservableCollection<Student> Students { get; set; } = new ObservableCollection<Student>();
 
         public ObservableCollection<int> Godine { get; } = new ObservableCollection<int> { 1, 2, 3, 4, 5 };
+
+        private string _searchText = string.Empty;
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText != value)
+                {
+                    _searchText = value;
+                    OnPropertyChanged(nameof(SearchText));
+                    ApplyFilter();
+                }
+            }
+        }
 
         private Student _selectedStudent;
         public Student SelectedStudent
@@ -34,6 +50,8 @@ namespace Projekat.ViewModels
                         Ime = value.Ime;
                         Prezime = value.Prezime;
                         BrojIndeksa = value.BrojIndeksa;
+                        Smer = value.Smer;
+                        GodinaUpisa = value.GodinaUpisa;
                         GodinaStudija = value.GodinaStudija;
                     }
                     OnPropertyChanged(nameof(SelectedStudent));
@@ -56,11 +74,25 @@ namespace Projekat.ViewModels
             set { _prezime = value; OnPropertyChanged(nameof(Prezime)); CommandManager.InvalidateRequerySuggested(); }
         }
 
-        private string _brojIndeksa;
-        public string BrojIndeksa
+        private int _brojIndeksa;
+        public int BrojIndeksa
         {
             get => _brojIndeksa;
             set { _brojIndeksa = value; OnPropertyChanged(nameof(BrojIndeksa)); CommandManager.InvalidateRequerySuggested(); }
+        }
+
+        private string _smer;
+        public string Smer
+        {
+            get => _smer;
+            set { _smer = value; OnPropertyChanged(nameof(Smer)); CommandManager.InvalidateRequerySuggested(); }
+        }
+
+        private int _godinaUpisa;
+        public int GodinaUpisa
+        {
+            get => _godinaUpisa;
+            set { _godinaUpisa = value; OnPropertyChanged(nameof(GodinaUpisa)); CommandManager.InvalidateRequerySuggested(); }
         }
 
         private int _godinaStudija = 1;
@@ -73,6 +105,7 @@ namespace Projekat.ViewModels
         public ICommand AddCommand { get; }
         public ICommand EditCommand { get; }
         public ICommand DeleteCommand { get; }
+        public ICommand ClearCommand { get; }
 
         public string Error => null;
         public string this[string columnName]
@@ -90,8 +123,14 @@ namespace Projekat.ViewModels
                         if (Prezime.Length > 50) return "Prezime ne sme biti duže od 50 karaktera.";
                         break;
                     case nameof(BrojIndeksa):
-                        if (string.IsNullOrWhiteSpace(BrojIndeksa)) return "Broj indeksa je obavezan.";
-                        if (BrojIndeksa.Length > 20) return "Broj indeksa ne sme biti duži od 20 karaktera.";
+                        if (BrojIndeksa <= 0) return "Broj indeksa mora biti pozitivan broj.";
+                        break;
+                    case nameof(Smer):
+                        if (string.IsNullOrWhiteSpace(Smer)) return "Smer je obavezan.";
+                        if (Smer.Length > 10) return "Smer ne sme biti duži od 10 karaktera.";
+                        break;
+                    case nameof(GodinaUpisa):
+                        if (GodinaUpisa < 2000) return "Godina upisa mora biti veća od 2000.";
                         break;
                     case nameof(GodinaStudija):
                         if (GodinaStudija < 1 || GodinaStudija > 5) return "Godina studija mora biti između 1 i 5.";
@@ -101,21 +140,17 @@ namespace Projekat.ViewModels
             }
         }
 
-        public StudentViewModel()
+        public StudentViewModel(StudentService studentService)
         {
-            var context = new ApplicationDbContext(
-                new DbContextOptionsBuilder<ApplicationDbContext>()
-                    .UseSqlServer(Config.ConnectionString)
-                    .Options
-            );
-
-            _studentService = new StudentService(context);
+            _studentService = studentService;
+            _allStudents = new List<Student>();
 
             UcitajStudenteAsync();
 
             AddCommand = new RelayCommand(o => DodajStudentaAsync(), o => CanSave());
             EditCommand = new RelayCommand(o => AzurirajStudentaAsync(), o => SelectedStudent != null && CanSave());
             DeleteCommand = new RelayCommand(o => ObrisiStudentaAsync(), o => SelectedStudent != null);
+            ClearCommand = new RelayCommand(o => ClearForm(), o => HasFormData());
         }
 
         private async void UcitajStudenteAsync()
@@ -123,13 +158,37 @@ namespace Projekat.ViewModels
             try
             {
                 var studenti = await _studentService.UcitajSveStudenteAsync();
-                Students.Clear();
-                foreach (var student in studenti)
-                    Students.Add(student);
+                _allStudents = studenti;
+                ApplyFilter();
             }
             catch (Exception ex)
             {
                 System.Windows.MessageBox.Show($"Greška pri učitavanju: {ex.Message}", "Greška", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
+        }
+
+        private void ApplyFilter()
+        {
+            if (string.IsNullOrWhiteSpace(_searchText))
+            {
+                Students.Clear();
+                foreach (var student in _allStudents)
+                    Students.Add(student);
+            }
+            else
+            {
+                var searchLower = _searchText.ToLower();
+                var filtered = _allStudents.Where(s =>
+                    s.Ime.ToLower().Contains(searchLower) ||
+                    s.Prezime.ToLower().Contains(searchLower) ||
+                    s.BrojIndeksa.ToString().Contains(searchLower) ||
+                    s.Smer.ToLower().Contains(searchLower) ||
+                    s.GodinaUpisa.ToString().Contains(searchLower)
+                ).ToList();
+
+                Students.Clear();
+                foreach (var student in filtered)
+                    Students.Add(student);
             }
         }
 
@@ -150,11 +209,14 @@ namespace Projekat.ViewModels
                     Ime = Ime,
                     Prezime = Prezime,
                     BrojIndeksa = BrojIndeksa,
+                    Smer = Smer,
+                    GodinaUpisa = GodinaUpisa,
                     GodinaStudija = GodinaStudija
                 };
 
                 var dodani = await _studentService.DodajStudentaAsync(noviStudent);
-                Students.Add(dodani);
+                _allStudents.Add(dodani);
+                ApplyFilter();
                 System.Windows.MessageBox.Show($"Student {dodani.Ime} {dodani.Prezime} je uspešno dodat.", "Uspeh", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 ResetForm();
             }
@@ -183,6 +245,8 @@ namespace Projekat.ViewModels
                     Ime = Ime,
                     Prezime = Prezime,
                     BrojIndeksa = BrojIndeksa,
+                    Smer = Smer,
+                    GodinaUpisa = GodinaUpisa,
                     GodinaStudija = GodinaStudija
                 };
 
@@ -191,8 +255,11 @@ namespace Projekat.ViewModels
                 SelectedStudent.Ime = Ime;
                 SelectedStudent.Prezime = Prezime;
                 SelectedStudent.BrojIndeksa = BrojIndeksa;
+                SelectedStudent.Smer = Smer;
+                SelectedStudent.GodinaUpisa = GodinaUpisa;
                 SelectedStudent.GodinaStudija = GodinaStudija;
 
+                ApplyFilter();
                 System.Windows.MessageBox.Show("Student uspešno ažuriran.", "Uspeh", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 ResetForm();
             }
@@ -215,7 +282,8 @@ namespace Projekat.ViewModels
             try
             {
                 await _studentService.ObrisiStudentaAsync(SelectedStudent.StudentID);
-                Students.Remove(SelectedStudent);
+                _allStudents.Remove(SelectedStudent);
+                ApplyFilter();
                 System.Windows.MessageBox.Show("Student uspešno obrisan.", "Uspeh", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
                 ResetForm();
             }
@@ -230,8 +298,11 @@ namespace Projekat.ViewModels
             SelectedStudent = null;
             Ime = string.Empty;
             Prezime = string.Empty;
-            BrojIndeksa = string.Empty;
+            BrojIndeksa = 0;
+            Smer = string.Empty;
+            GodinaUpisa = DateTime.Now.Year;
             GodinaStudija = 1;
+            SearchText = string.Empty;
 
             ValidateAllProperties();
         }
@@ -241,7 +312,34 @@ namespace Projekat.ViewModels
             return this[nameof(Ime)] == null &&
                    this[nameof(Prezime)] == null &&
                    this[nameof(BrojIndeksa)] == null &&
+                   this[nameof(Smer)] == null &&
+                   this[nameof(GodinaUpisa)] == null &&
                    this[nameof(GodinaStudija)] == null;
+        }
+
+        private bool HasFormData()
+        {
+            return !string.IsNullOrWhiteSpace(Ime) ||
+                   !string.IsNullOrWhiteSpace(Prezime) ||
+                   BrojIndeksa > 0 ||
+                   !string.IsNullOrWhiteSpace(Smer) ||
+                   GodinaUpisa != DateTime.Now.Year ||
+                   GodinaStudija != 1 ||
+                   SelectedStudent != null;
+        }
+
+        private void ClearForm()
+        {
+            SelectedStudent = null;
+            Ime = string.Empty;
+            Prezime = string.Empty;
+            BrojIndeksa = 0;
+            Smer = string.Empty;
+            GodinaUpisa = DateTime.Now.Year;
+            GodinaStudija = 1;
+
+            ValidateAllProperties();
+            CommandManager.InvalidateRequerySuggested();
         }
 
         private void OnPropertyChanged(string propertyName)
@@ -254,6 +352,8 @@ namespace Projekat.ViewModels
             OnPropertyChanged(nameof(Ime));
             OnPropertyChanged(nameof(Prezime));
             OnPropertyChanged(nameof(BrojIndeksa));
+            OnPropertyChanged(nameof(Smer));
+            OnPropertyChanged(nameof(GodinaUpisa));
             OnPropertyChanged(nameof(GodinaStudija));
         }
     }

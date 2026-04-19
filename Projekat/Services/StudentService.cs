@@ -37,10 +37,10 @@ namespace Projekat.Services
                 throw new ArgumentNullException(nameof(student));
 
             bool postoji = await _context.Students
-                .AnyAsync(s => s.BrojIndeksa == student.BrojIndeksa);
+                .AnyAsync(s => s.BrojIndeksa == student.BrojIndeksa && s.GodinaUpisa == student.GodinaUpisa);
 
             if (postoji)
-                throw new InvalidOperationException($"Student sa brojem indeksa '{student.BrojIndeksa}' već postoji.");
+                throw new InvalidOperationException($"Student sa brojem indeksa '{student.BrojIndeksa}' iz godine '{student.GodinaUpisa}' već postoji.");
 
             _context.Students.Add(student);
             await _context.SaveChangesAsync();
@@ -58,18 +58,20 @@ namespace Projekat.Services
             if (student == null)
                 throw new InvalidOperationException($"Student sa ID-om {studentId} nije pronađen.");
 
-            if (student.BrojIndeksa != noviPodaci.BrojIndeksa)
+            if (student.BrojIndeksa != noviPodaci.BrojIndeksa || student.GodinaUpisa != noviPodaci.GodinaUpisa)
             {
                 bool postoji = await _context.Students
-                    .AnyAsync(s => s.BrojIndeksa == noviPodaci.BrojIndeksa);
+                    .AnyAsync(s => s.BrojIndeksa == noviPodaci.BrojIndeksa && s.GodinaUpisa == noviPodaci.GodinaUpisa && s.StudentID != studentId);
 
                 if (postoji)
-                    throw new InvalidOperationException($"Student sa brojem indeksa '{noviPodaci.BrojIndeksa}' već postoji.");
+                    throw new InvalidOperationException($"Student sa brojem indeksa '{noviPodaci.BrojIndeksa}' iz godine '{noviPodaci.GodinaUpisa}' već postoji.");
             }
 
             student.Ime = noviPodaci.Ime;
             student.Prezime = noviPodaci.Prezime;
             student.BrojIndeksa = noviPodaci.BrojIndeksa;
+            student.Smer = noviPodaci.Smer;
+            student.GodinaUpisa = noviPodaci.GodinaUpisa;
             student.GodinaStudija = noviPodaci.GodinaStudija;
 
             await _context.SaveChangesAsync();

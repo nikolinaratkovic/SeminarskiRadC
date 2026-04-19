@@ -41,16 +41,40 @@ namespace Projekat.Models
             }
         }
 
-        private string _brojIndeksa;
+        private int _brojIndeksa;
         [Required]
-        [MaxLength(20)]
-        public string BrojIndeksa
+        public int BrojIndeksa
         {
             get => _brojIndeksa;
             set
             {
                 _brojIndeksa = value;
                 OnPropertyChanged(nameof(BrojIndeksa));
+            }
+        }
+
+        private string _smer;
+        [Required]
+        [MaxLength(10)]
+        public string Smer
+        {
+            get => _smer;
+            set
+            {
+                _smer = value;
+                OnPropertyChanged(nameof(Smer));
+            }
+        }
+
+        private int _godinaUpisa;
+        [Required]
+        public int GodinaUpisa
+        {
+            get => _godinaUpisa;
+            set
+            {
+                _godinaUpisa = value;
+                OnPropertyChanged(nameof(GodinaUpisa));
             }
         }
 

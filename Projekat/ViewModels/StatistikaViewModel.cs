@@ -15,9 +15,7 @@ namespace Projekat.ViewModels
         public ObservableCollection<double> ProsecneOcenePredmeta { get; set; } = new();
         public ObservableCollection<string> IspitniRokovi { get; set; } = new();
         public ObservableCollection<int> BrojIspitaPoRokovima { get; set; } = new();
-
         public ObservableCollection<double> TrendStudenta { get; set; } = new();
-
         public ObservableCollection<int> Ocene { get; set; } = new();
         public ObservableCollection<int> BrojOcena { get; set; } = new();
 

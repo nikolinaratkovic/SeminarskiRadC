@@ -118,17 +118,14 @@ namespace Projekat.ViewModels
             }
         }
 
-        public IspitViewModel()
+        public IspitViewModel(
+            IspitService ispitService,
+            StudentService studentService,
+            PredmetService predmetService)
         {
-            var context = new ApplicationDbContext(
-                new DbContextOptionsBuilder<ApplicationDbContext>()
-                    .UseSqlServer(Config.ConnectionString)
-                    .Options
-            );
-
-            _ispitService = new IspitService(context);
-            _studentService = new StudentService(context);
-            _predmetService = new PredmetService(context);
+            _ispitService = ispitService;
+            _studentService = studentService;
+            _predmetService = predmetService;
 
             UcitajPodatkeAsync();
 
